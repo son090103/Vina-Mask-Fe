@@ -3,7 +3,7 @@ import react from "@vitejs/plugin-react";
 import { fileURLToPath } from "node:url";
 import { defineConfig, loadEnv } from "vite";
 
-const sharePath = fileURLToPath(new URL("../Share", import.meta.url));
+const sharePath = fileURLToPath(new URL("./share", import.meta.url));
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");

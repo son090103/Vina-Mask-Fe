@@ -1,0 +1,38 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+/* Màu dùng trong class Tailwind: bg-brand, text-muted, border-line, bg-danger-soft... */
+@theme {
+  /* Inter: đủ dấu tiếng Việt, đóng gói kèm app nên máy nào cũng hiện giống nhau */
+  --font-sans: "Inter Variable", "Segoe UI", system-ui, sans-serif;
+
+  --color-brand: #0d4a2e;
+  --color-brand-2: #1f7a4d;
+  --color-brand-soft: #e3f1e8;
+
+  --color-app: #f3f6f4;
+  --color-line: #e1e6e3;
+  --color-ink: #1d2521;
+  --color-muted: #6b756f;
+
+  --color-warn: #a86a12;
+  --color-warn-soft: #fdf3dc;
+  --color-danger: #c53030;
+  --color-danger-soft: #fde8e8;
+  --color-info: #1d4ed8;
+  --color-info-soft: #e3ebff;
+}
+
+@layer base {
+  body {
+    @apply bg-app text-sm text-ink antialiased;
+  }
+  button,
+  select {
+    @apply cursor-pointer;
+  }
+  /* Số cùng độ rộng: ngày, số lượng trong bảng thẳng cột */
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+}

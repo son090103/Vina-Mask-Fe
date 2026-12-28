@@ -45,6 +45,9 @@ export type NewTask = {
   original_due_date: string;
 };
 
+// Sửa việc: chỉ tên + người phụ trách (api chặn ô khác)
+export type TaskUpdate = Partial<Pick<NewTask, "title" | "assignee_id">>;
+
 const json = (method: string, body: unknown): RequestInit => ({
   method,
   body: JSON.stringify(body),
@@ -94,6 +97,11 @@ export const taskApi = {
     });
   },
   get: (id: number) => api<ApiTask>(API.TASKS.DETAIL(id)),
+  // Sửa tên / người phụ trách, chỉ gửi ô đã đổi (đổi hạn dùng gia hạn)
+  update: (id: number, body: TaskUpdate) =>
+    api<ApiTask>(API.TASKS.DETAIL(id), json("PUT", body)),
+  // Xóa mềm: việc ẩn khỏi mọi danh sách, báo cáo; lịch sử vẫn giữ
+  remove: (id: number) => api<null>(API.TASKS.DETAIL(id), { method: "DELETE" }),
   downloadFile: (taskId: number, fileId: number, name: string) =>
     download(API.TASKS.FILE(taskId, fileId), name),
   // Hoàn thành có thể kèm ghi chú + tệp kết quả (gửi multipart khi có tệp)

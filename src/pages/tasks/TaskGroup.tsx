@@ -30,6 +30,8 @@ type Props = {
   onStatusChange: (task: ApiTask, status: TaskStatus) => void;
   onExtend: (task: ApiTask) => void;
   onOpenFiles: (task: ApiTask) => void;
+  onEdit?: (task: ApiTask) => void;
+  onDelete?: (task: ApiTask) => void;
 };
 
 const cell = "px-2.5 py-3 text-center text-sm text-muted";
@@ -53,6 +55,8 @@ export default function TaskGroup({
   onStatusChange,
   onExtend,
   onOpenFiles,
+  onEdit,
+  onDelete,
 }: Props) {
   const { assignee_name: name, total, done } = person;
   const matched = person.matched ?? total; // api cũ chưa có matched thì coi như tất cả
@@ -144,6 +148,8 @@ export default function TaskGroup({
                         onStatusChange={onStatusChange}
                         onExtend={onExtend}
                         onOpenFiles={onOpenFiles}
+                        onEdit={onEdit}
+                        onDelete={onDelete}
                       />
                     ))}
 

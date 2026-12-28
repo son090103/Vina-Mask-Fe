@@ -22,6 +22,8 @@ type Props = {
   onOpenFiles: (task: ApiTask) => void;
   hideCompleted?: boolean; // ẩn cột "Ngày hoàn thành"
   onEditSubmission?: (task: ApiTask) => void; // sửa bài nộp khi đang đợi duyệt
+  onEdit?: (task: ApiTask) => void; // sửa việc (người có quyền sửa)
+  onDelete?: (task: ApiTask) => void; // xóa việc (Quản trị)
 };
 
 const badge =
@@ -38,6 +40,8 @@ export default function TaskRow({
   onExtend,
   onOpenFiles,
   onEditSubmission,
+  onEdit,
+  onDelete,
   hideCompleted = false,
 }: Props) {
   const s = t.status;
@@ -120,9 +124,34 @@ export default function TaskRow({
             </div>
           ))}
 
-          <span className="bg-brand-soft px-1.5 py-px text-xs font-semibold text-brand-2">
-            {periodLabel(t.period_type)}
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="bg-brand-soft px-1.5 py-px text-xs font-semibold text-brand-2">
+              {periodLabel(t.period_type)}
+            </span>
+            {/* Việc đã duyệt là kết quả đã chốt: không sửa, không xóa (api cũng chặn) */}
+            {!approved && onEdit && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => onEdit(t)}
+                title="Sửa tên công việc, người phụ trách"
+                className="px-1 text-xs font-semibold text-brand-2 hover:underline disabled:opacity-50"
+              >
+                ✎ Sửa
+              </button>
+            )}
+            {!approved && onDelete && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => onDelete(t)}
+                title="Xóa (ẩn) công việc này"
+                className="px-1 text-xs font-semibold text-danger hover:underline disabled:opacity-50"
+              >
+                🗑 Xóa
+              </button>
+            )}
+          </div>
         </div>
       </td>
 

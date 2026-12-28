@@ -15,6 +15,7 @@ import AclButton from "../../components/acl/AclButton";
 import { useAcl } from "../../hooks/useAcl";
 import SearchBar from "../../components/search/SearchBar";
 import StatCards from "../../components/sub_views/StatCards";
+import ConfirmModal from "../../components/modals/ConfirmModal";
 import ExtendModal from "./ExtendModal";
 import FilesModal from "./FilesModal";
 import TaskModal from "./TaskModal";
@@ -95,6 +96,10 @@ export default function TasksPage() {
   const [owner, setOwner] = useState("");
   const [statusFilter, setStatusFilter] = useState<"" | TaskStatus>("");
   const [creating, setCreating] = useState(false);
+  const [editing, setEditing] = useState<ApiTask | null>(null);
+  const [deleting, setDeleting] = useState<ApiTask | null>(null);
+  const [removing, setRemoving] = useState(false);
+  const [flash, setFlash] = useState("");
 
   const range = getRange(view, anchor);
   const from = toIso(range.s);
@@ -275,7 +280,7 @@ export default function TasksPage() {
   useEffect(() => {
     liveRef.current = { key, groups };
   });
-  useLiveTasks(() => {
+  const refreshSilently = () => {
     const { key: k, groups: loaded } = liveRef.current;
     const isCurrent = () => liveRef.current.key === k;
     taskApi
@@ -317,7 +322,15 @@ export default function TasksPage() {
         )
         .catch(() => {});
     }
-  });
+  };
+  useLiveTasks(refreshSilently);
+
+  // Báo thành công ngắn, tự ẩn sau 3 giây
+  useEffect(() => {
+    if (!flash) return;
+    const timer = setTimeout(() => setFlash(""), 3000);
+    return () => clearTimeout(timer);
+  }, [flash]);
 
   // Tải lại trang 1 của 1 người (bấm "Thử lại")
   const retryGroup = (id: number) =>
@@ -420,6 +433,44 @@ export default function TasksPage() {
   const afterCreate = () => {
     setCreating(false);
     reload();
+  };
+
+  // Sửa xong: làm mới ngầm (việc có thể đổi người phụ trách / ra khỏi kỳ đang xem)
+  const afterEdit = (row: ApiTask) => {
+    setEditing(null);
+    setFlash(`Đã lưu công việc «${row.title}»`);
+    refreshSilently();
+  };
+
+  // Xóa (ẩn): bỏ ngay khỏi bảng rồi làm mới ngầm số liệu; máy khác nhận realtime
+  const confirmDelete = async () => {
+    if (!deleting) return;
+    const t = deleting;
+    setRemoving(true);
+    setNotice("");
+    try {
+      await taskApi.remove(t.id);
+      setGroups((prev) => {
+        const g = prev[t.assignee_id];
+        if (!g) return prev;
+        return {
+          ...prev,
+          [t.assignee_id]: {
+            ...g,
+            rows: g.rows.filter((r) => r.id !== t.id),
+            total: Math.max(0, g.total - 1),
+          },
+        };
+      });
+      setFlash(`Đã xóa công việc «${t.title}»`);
+      setDeleting(null);
+      refreshSilently();
+    } catch (error) {
+      setNotice(errorText(error, "Không xóa được công việc"));
+      setDeleting(null);
+    } finally {
+      setRemoving(false);
+    }
   };
 
   return (
@@ -526,6 +577,15 @@ export default function TasksPage() {
         </div>
       </div>
 
+      {flash && (
+        <div
+          role="status"
+          className="mx-3 mt-4 border border-brand-2/20 bg-brand-soft px-4 py-2.5 text-sm text-brand-2 md:mx-8"
+        >
+          ✓ {flash}
+        </div>
+      )}
+
       {notice && (
         <div
           role="alert"
@@ -612,6 +672,8 @@ export default function TasksPage() {
                 onStatusChange={changeStatus}
                 onExtend={setExtending}
                 onOpenFiles={setViewingFiles}
+                onEdit={acl.canEdit ? setEditing : undefined}
+                onDelete={acl.canDelete ? setDeleting : undefined}
               />
             ))}
             {overviewLoading && (
@@ -659,6 +721,35 @@ export default function TasksPage() {
           today={today}
           onSaved={afterCreate}
           onClose={() => setCreating(false)}
+        />
+      )}
+
+      {editing && acl.canEdit && (
+        <TaskModal
+          today={today}
+          task={editing}
+          onSaved={afterEdit}
+          onClose={() => setEditing(null)}
+        />
+      )}
+
+      {deleting && acl.canDelete && (
+        <ConfirmModal
+          title="Xóa công việc"
+          danger
+          loading={removing}
+          confirmLabel="Xóa công việc"
+          message={
+            <>
+              Xóa việc <b>«{deleting.title}»</b> của{" "}
+              <b>{deleting.assignee_name}</b>?
+              <br />
+              Việc sẽ ẩn khỏi mọi danh sách, báo cáo đánh giá; người phụ trách
+              nhận thông báo. Lịch sử thay đổi vẫn được lưu.
+            </>
+          }
+          onConfirm={confirmDelete}
+          onClose={() => !removing && setDeleting(null)}
         />
       )}
 

@@ -21,6 +21,20 @@ export const tokenStore = {
   },
 }
 
+// Thông báo hiện ở trang đăng nhập sau khi bị buộc đăng xuất (vd tài khoản bị khóa), đọc 1 lần
+const LOGIN_NOTICE_KEY = 'vinamask.loginNotice'
+export const loginNotice = {
+  set(message: string) {
+    sessionStorage.setItem(LOGIN_NOTICE_KEY, message)
+  },
+  peek() {
+    return sessionStorage.getItem(LOGIN_NOTICE_KEY) ?? ''
+  },
+  clear() {
+    sessionStorage.removeItem(LOGIN_NOTICE_KEY)
+  },
+}
+
 export class ApiError extends Error {
   status: number
   errors: Record<string, string> // lỗi theo từng field do api trả về (400), vd { email: "..." }

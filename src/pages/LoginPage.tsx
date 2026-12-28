@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from "react";
-import { ApiError } from "../libs/ajax";
+import { useEffect, useState, type FormEvent } from "react";
+import { ApiError, loginNotice } from "../libs/ajax";
 import { useAuth } from "../auth/useAuth";
 
 const inputClass = (invalid: boolean) =>
@@ -22,6 +22,9 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
+  // Lý do vừa bị đăng xuất (vd tài khoản bị khóa)
+  const [notice] = useState(() => loginNotice.peek());
+  useEffect(() => loginNotice.clear(), []);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
 
@@ -213,6 +216,15 @@ export default function LoginPage() {
               </p>
             )}
           </div>
+
+          {notice && !error && (
+            <p
+              role="status"
+              className="mb-5 border border-warn/30 bg-warn-soft px-4 py-3 text-sm text-warn"
+            >
+              {notice}
+            </p>
+          )}
 
           {error && (
             <p

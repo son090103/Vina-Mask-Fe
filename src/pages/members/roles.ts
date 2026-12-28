@@ -1,31 +1,31 @@
 import { ACL_ACTION, ACL_ROLE, ACL_ROLE_ORDER, canDo } from "@share/constants";
 import { TASK_EXTEND_ROLES } from "@share/fields_task";
 import { access_rules, isAllowed } from "@share/rules";
-import { ACL_ROLE_OPTIONS } from "@share/fields_user";
+import { ACL_ROLE_OPTIONS, ACL_ROLE_SHORT_LABEL } from "@share/fields_user";
 import type { AclRole } from "@share/types";
 import type { CheckBoxOption } from "../../components/fields/CheckBoxGroup";
 
-// Nhãn ngắn + màu cho từng quyền (mô tả đầy đủ lấy từ ACL_ROLE_OPTIONS)
+// Nhãn ngắn (Share, dùng chung với file Excel) + màu cho từng quyền; mô tả đầy đủ lấy từ ACL_ROLE_OPTIONS
 export const ROLE_BADGE: Record<AclRole, { label: string; className: string }> =
   {
     [ACL_ROLE.ADMIN]: {
-      label: "Quản trị",
+      label: ACL_ROLE_SHORT_LABEL[ACL_ROLE.ADMIN],
       className: "bg-[#fde8e8] text-[#b42318]",
     },
     [ACL_ROLE.OPERATOR]: {
-      label: "Điều hành",
+      label: ACL_ROLE_SHORT_LABEL[ACL_ROLE.OPERATOR],
       className: "bg-[#e6effc] text-[#1d4ed8]",
     },
     [ACL_ROLE.WRITER]: {
-      label: "Nhập liệu",
+      label: ACL_ROLE_SHORT_LABEL[ACL_ROLE.WRITER],
       className: "bg-[#e1f4e9] text-[#18794e]",
     },
     [ACL_ROLE.READER]: {
-      label: "Chỉ xem",
+      label: ACL_ROLE_SHORT_LABEL[ACL_ROLE.READER],
       className: "bg-[#f0f2f0] text-[#4b5a52]",
     },
     [ACL_ROLE.NONE]: {
-      label: "Không có quyền",
+      label: ACL_ROLE_SHORT_LABEL[ACL_ROLE.NONE],
       className: "bg-[#fff2d5] text-[#986b16]",
     },
   };

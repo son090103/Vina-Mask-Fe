@@ -86,7 +86,8 @@ export default function TasksPage() {
   const [busyId, setBusyId] = useState<number | null>(null);
   const [extending, setExtending] = useState<ApiTask | null>(null);
   const [viewingFiles, setViewingFiles] = useState<ApiTask | null>(null);
-  const [view, setView] = useState<View>("month");
+  // Mới vào trang: xem theo tuần hiện tại
+  const [view, setView] = useState<View>("week");
   const [anchor, setAnchor] = useState(() => new Date(today));
   const [expanded, setExpanded] = useState<Set<number>>(new Set());
   const [quick, setQuick] = useState<"" | TaskStatus>("");

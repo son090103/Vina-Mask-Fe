@@ -55,13 +55,15 @@ export const memberApi = {
   update: (id: number, body: MemberInput) =>
     api<Member>(API.MEMBERS.DETAIL(id), json("PUT", body)),
   // Không có xóa: nghỉ việc thì khóa bằng update(id, { ..., is_active: false })
-  // File CSV (Excel mở được), cùng bộ lọc với danh sách
+  // File Excel theo mẫu (khổ ngang A4), cùng bộ lọc với danh sách
   exportExcel: (query: MemberQuery = {}) => {
     const { keyword, acl_role, is_active, sort } = query;
-    const date = new Date().toISOString().slice(0, 10);
+    const date = new Date().toLocaleDateString("sv-SE", {
+      timeZone: "Asia/Ho_Chi_Minh",
+    });
     return download(
       `${API.MEMBERS.EXPORT}${buildQuery({ keyword, acl_role, is_active, sort })}`,
-      `thanh-vien-${date}.csv`,
+      `danh-sach-thanh-vien-${date}.xlsx`,
     );
   },
 };

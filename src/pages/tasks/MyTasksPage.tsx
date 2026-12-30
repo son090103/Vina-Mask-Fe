@@ -298,14 +298,16 @@ export default function MyTasksPage() {
   return (
     <>
       {/* Thanh công cụ */}
-      <div className="sticky top-0 z-20 grid grid-cols-1 items-center gap-3 border-b border-line bg-white p-3 md:grid-cols-[max-content_minmax(0,1fr)_max-content] md:gap-[70px] md:px-8 md:py-3.5">
+      <div className="sticky top-0 z-20 max-md:static grid grid-cols-1 items-center gap-3 border-b border-line bg-white p-3 md:grid-cols-[max-content_minmax(0,1fr)_max-content] md:gap-[70px] md:px-8 md:py-3.5">
         <div className="flex flex-wrap items-center gap-3">
           {history ? (
             <span className="font-semibold text-ink">
               {MY_TASK_HISTORY.label}
             </span>
           ) : (
-            <span className="font-semibold text-ink">Công việc của tôi</span>
+            <span className="font-semibold text-ink max-md:hidden">
+              Công việc của tôi
+            </span>
           )}
         </div>
 
@@ -405,7 +407,7 @@ export default function MyTasksPage() {
       <div className="mx-3 mt-4 mb-8 overflow-hidden border border-line bg-white md:mx-8">
         {/* Chỉ cuộn ngang khi màn hình hẹp hơn bảng */}
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[1100px] table-fixed border-collapse">
+          <table className="m-cards w-full min-w-[1100px] table-fixed border-collapse">
             <TaskColGroup hideCompleted={!showCompleted} />
             <thead>
               <tr className="[&>th]:sticky [&>th]:top-0 [&>th]:z-10 [&>th]:whitespace-nowrap [&>th]:border-b-2 [&>th]:border-line [&>th]:bg-[#f7f9f8] [&>th]:px-2.5 [&>th]:py-[11px] [&>th]:text-left [&>th]:text-sm [&>th]:font-semibold [&>th]:text-[#3f4a44]">

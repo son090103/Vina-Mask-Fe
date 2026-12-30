@@ -428,7 +428,8 @@ export default function TasksPage() {
     "border border-line bg-white px-2.5 py-1.5 text-sm font-semibold hover:bg-app";
   const primaryBtn =
     "bg-brand-2 px-3.5 py-1.5 text-sm font-semibold text-white shadow-sm shadow-brand-2/30 hover:bg-brand";
-  const field = "border border-line bg-white px-2 py-1.5 text-sm";
+  const field =
+    "border border-line bg-white px-2 py-1.5 text-sm max-md:min-w-0 max-md:flex-1";
 
   const afterCreate = () => {
     setCreating(false);
@@ -476,7 +477,7 @@ export default function TasksPage() {
   return (
     <>
       {/* Thanh công cụ */}
-      <div className="sticky top-0 z-20 grid grid-cols-1 items-center gap-3 border-b border-line bg-white p-3 md:grid-cols-[max-content_minmax(0,1fr)_max-content] md:gap-[70px] md:px-8 md:py-3.5">
+      <div className="sticky top-0 z-20 max-md:static grid grid-cols-1 items-center gap-3 border-b border-line bg-white p-3 md:grid-cols-[max-content_minmax(0,1fr)_max-content] md:gap-[70px] md:px-8 md:py-3.5">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex overflow-hidden border border-line">
             {VIEWS.map(([v, label]) => (
@@ -557,7 +558,7 @@ export default function TasksPage() {
           </select>
         </div>
 
-        <div className="flex gap-2 md:justify-self-end">
+        <div className="flex gap-2 md:justify-self-end max-md:[&>*]:flex-1 max-md:[&>*]:py-2">
           <AclButton
             action={ACL_ACTION.ADD}
             roles={access_rules.DATA_PAGES.ADD}
@@ -640,7 +641,7 @@ export default function TasksPage() {
         </div>
       )}
       <div className="mx-3 mt-4 mb-8 overflow-auto border border-line bg-white md:mx-8">
-        <table className="w-full min-w-[1100px] table-fixed border-collapse">
+        <table className="m-cards w-full min-w-[1100px] table-fixed border-collapse">
           <TaskColGroup />
           <thead>
             <tr className="[&>th]:sticky [&>th]:top-0 [&>th]:whitespace-nowrap [&>th]:border-b-2 [&>th]:border-line [&>th]:bg-[#f7f9f8] [&>th]:px-2.5 [&>th]:py-[11px] [&>th]:text-left [&>th]:text-sm [&>th]:font-semibold [&>th]:text-[#3f4a44]">

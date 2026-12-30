@@ -346,7 +346,7 @@ export default function NotificationBell() {
         </button>
 
         {open && (
-          <div className="absolute top-full right-0 z-50 mt-2 flex max-h-[min(560px,calc(100svh-90px))] w-[380px] max-w-[calc(100vw-24px)] flex-col border border-line bg-white text-ink shadow-xl">
+          <div className="absolute top-full right-0 z-50 mt-2 flex max-h-[min(560px,calc(100svh-90px))] w-[380px] max-w-[calc(100vw-24px)] flex-col border border-line bg-white text-ink shadow-xl max-md:fixed max-md:inset-x-2 max-md:top-[calc(3.75rem+env(safe-area-inset-top))] max-md:mt-0 max-md:max-h-[calc(100svh-9rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] max-md:w-auto max-md:max-w-none">
             <div className="flex items-center justify-between border-b border-line px-4 py-3">
               <span className="text-base font-semibold">Thông báo</span>
               {list.unread > 0 && (
@@ -424,7 +424,7 @@ export default function NotificationBell() {
       {/* Popup nhỏ góc dưới khi có thông báo mới (tự ẩn sau vài giây) */}
       {toasts.length > 0 && (
         <div
-          className="fixed right-4 bottom-4 z-[60] flex w-[360px] max-w-[calc(100vw-32px)] flex-col gap-2"
+          className="fixed right-4 bottom-4 z-[60] flex w-[360px] max-w-[calc(100vw-32px)] flex-col gap-2 max-md:inset-x-2 max-md:top-[calc(3.75rem+env(safe-area-inset-top))] max-md:bottom-auto max-md:w-auto max-md:max-w-none"
           role="status"
           aria-live="polite"
         >

@@ -63,9 +63,9 @@ export default function TaskRow({
 
   return (
     <tr className={`hover:bg-[#fafcfb] ${mine ? "bg-brand-soft/20" : ""}`}>
-      <td className={`${td} text-center`}>{stt}</td>
+      <td className={`${td} m-hide text-center`}>{stt}</td>
 
-      <td className={td}>
+      <td className={`${td} m-full`}>
         <div className="flex flex-col items-start gap-1">
           <span
             className={`font-semibold leading-snug ${done ? "text-muted line-through" : ""}`}
@@ -155,11 +155,17 @@ export default function TaskRow({
         </div>
       </td>
 
-      <td className={`${td} whitespace-nowrap tabular-nums`}>
+      <td
+        data-label="Ngày giao task"
+        className={`${td} whitespace-nowrap tabular-nums`}
+      >
         {fmtIso(t.start_date)}
       </td>
 
-      <td className={`${td} whitespace-nowrap tabular-nums`}>
+      <td
+        data-label="Ngày kết thúc"
+        className={`${td} whitespace-nowrap tabular-nums`}
+      >
         {t.extension_count > 0 && (
           <span className="block text-xs text-muted line-through">
             {fmtIso(t.original_due_date)}
@@ -185,7 +191,7 @@ export default function TaskRow({
         )}
       </td>
 
-      <td className={td}>
+      <td data-label="Thời gian" className={td}>
         <div className="relative h-2 w-[120px] overflow-hidden bg-[#e8ece9]">
           <i
             className={`absolute inset-y-0 left-0 ${barColor}`}
@@ -197,7 +203,7 @@ export default function TaskRow({
         </div>
       </td>
 
-      <td className={td}>
+      <td data-label="Trạng thái" className={td}>
         {next ? (
           // Chỉ 1 lựa chọn: bước tiếp theo (chưa bắt đầu -> Bắt đầu làm, đang làm -> Hoàn thành)
           <select
@@ -269,7 +275,10 @@ export default function TaskRow({
       </td>
 
       {!hideCompleted && (
-        <td className={`${td} whitespace-nowrap tabular-nums`}>
+        <td
+          data-label="Hoàn thành lúc"
+          className={`${td} whitespace-nowrap tabular-nums ${t.completed_at ? "" : "m-hide"}`}
+        >
           {t.completed_at ? (
             `${new Date(t.completed_at).toTimeString().slice(0, 5)} ${fmt(new Date(t.completed_at))}`
           ) : (

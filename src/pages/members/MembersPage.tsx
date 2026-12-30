@@ -237,7 +237,7 @@ export default function MembersPage() {
   const th = "px-4 py-3 text-left text-sm font-semibold text-[#5e7167]";
   const td = "border-t border-[#e5eae7] px-4 py-3 text-sm text-[#263b31]";
   const select =
-    "border border-[#d9e1dc] bg-white px-3 py-1.5 text-sm text-[#263b31] outline-none focus:border-[#18794e]";
+    "border border-[#d9e1dc] bg-white px-3 py-1.5 text-sm text-[#263b31] outline-none focus:border-[#18794e] max-md:min-w-[40%] max-md:flex-1";
   const btnLine =
     "border border-[#d9e1dc] bg-white px-4 py-[9px] text-sm font-semibold hover:border-[#18794e] hover:bg-[#eaf5ee]";
 
@@ -331,7 +331,7 @@ export default function MembersPage() {
       )}
 
       <div className="overflow-x-auto border border-[#e0ebe4] bg-white">
-        <table className="w-full min-w-[850px] border-collapse">
+        <table className="m-cards w-full min-w-[850px] border-collapse">
           <thead className="bg-[#e0f0e7]">
             <tr>
               <th className={th}>Họ và tên</th>
@@ -356,7 +356,7 @@ export default function MembersPage() {
                 : [ACL_ROLE.NONE as AclRole];
               return (
                 <tr key={m.id} className="hover:bg-[#f7fbf8]">
-                  <td className={`${td} font-semibold`}>
+                  <td className={`${td} m-full font-semibold`}>
                     {m.full_name}
                     {isSelf && (
                       <span className="ml-2 bg-[#e6effc] px-2 py-0.5 text-xs font-semibold text-[#1d4ed8]">
@@ -364,9 +364,13 @@ export default function MembersPage() {
                       </span>
                     )}
                   </td>
-                  <td className={td}>{m.job_title || "–"}</td>
-                  <td className={td}>{m.email}</td>
-                  <td className={td}>
+                  <td data-label="Chức vụ" className={td}>
+                    {m.job_title || "–"}
+                  </td>
+                  <td data-label="Email" className={`${td} m-full break-all`}>
+                    {m.email}
+                  </td>
+                  <td data-label="Quyền" className={td}>
                     <button
                       type="button"
                       disabled={!roleEditable}
@@ -399,7 +403,7 @@ export default function MembersPage() {
                       )}
                     </button>
                   </td>
-                  <td className={td}>
+                  <td data-label="Trạng thái" className={td}>
                     {m.is_active ? (
                       <span className="text-sm font-semibold text-[#18794e]">
                         ● Đang hoạt động
@@ -410,10 +414,13 @@ export default function MembersPage() {
                       </span>
                     )}
                   </td>
-                  <td className={`${td} text-sm text-[#64736a]`}>
+                  <td
+                    data-label="Ngày tạo"
+                    className={`${td} text-sm text-[#64736a]`}
+                  >
                     {fmtDate(m.created_at)}
                   </td>
-                  <td className={`${td} whitespace-nowrap text-right`}>
+                  <td className={`${td} m-full whitespace-nowrap text-right`}>
                     {!adminLocked && (
                       <AclButton
                         action={ACL_ACTION.EDIT}

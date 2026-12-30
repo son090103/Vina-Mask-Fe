@@ -152,7 +152,7 @@ export default function TaskDetailModal({ taskId, onClose }: Props) {
         </>
       }
     >
-      <div className="overflow-y-auto px-6 py-5">
+      <div className="overflow-y-auto px-4 py-4 md:px-6 md:py-5">
         {loading && <p className="text-sm text-muted">Đang tải…</p>}
         {!task && error && (
           <p

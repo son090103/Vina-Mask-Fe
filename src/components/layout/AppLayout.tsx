@@ -30,7 +30,7 @@ export default function AppLayout() {
   }, [userId])
 
   return (
-    <div className="min-h-svh">
+    <div className="pb-bottom-nav min-h-svh">
       <Header />
       <Outlet />
     </div>

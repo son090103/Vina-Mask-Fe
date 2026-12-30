@@ -45,7 +45,7 @@ export default function ConfirmModal({
         </>
       }
     >
-      <div className="px-6 py-5 text-sm text-ink">{message}</div>
+      <div className="px-4 py-4 md:px-6 md:py-5 text-sm text-ink">{message}</div>
     </Modal>
   );
 }

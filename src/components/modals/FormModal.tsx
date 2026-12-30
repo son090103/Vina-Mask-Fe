@@ -29,7 +29,7 @@ export default function FormModal({
   return (
     <Modal title={title} description={description} size={size} onClose={onClose}>
       <form onSubmit={onSubmit} noValidate className="flex min-h-0 flex-1 flex-col">
-        <div className="space-y-4 overflow-y-auto px-6 py-5">
+        <div className="space-y-4 overflow-y-auto px-4 py-4 md:px-6 md:py-5">
           {children}
           {formError && (
             <p
@@ -41,7 +41,7 @@ export default function FormModal({
           )}
         </div>
 
-        <div className="flex justify-end gap-2.5 border-t border-line bg-app/60 px-6 py-4">
+        <div className="flex justify-end gap-2.5 border-t border-line bg-app/60 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:px-6 md:py-4 max-md:[&>*]:flex-1">
           <button type="button" onClick={onClose} disabled={submitting} className={btnSecondary}>
             Hủy
           </button>

@@ -253,7 +253,7 @@ export default function ApprovalsPage() {
     <main className="px-3 pt-4 pb-10 md:px-8">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold text-ink md:text-2xl">
+          <h1 className="text-xl font-semibold text-ink max-md:hidden md:text-2xl">
             Phê duyệt công việc
           </h1>
           <p className="text-sm text-muted">
@@ -276,7 +276,7 @@ export default function ApprovalsPage() {
             key={t}
             type="button"
             onClick={() => setTab(t)}
-            className={`-mb-px border-b-2 px-4 py-2.5 text-sm font-semibold ${
+            className={`-mb-px whitespace-nowrap border-b-2 px-4 py-2.5 text-sm font-semibold max-md:flex-1 max-md:px-1 ${
               tab === t
                 ? "border-brand-2 text-brand-2"
                 : "border-transparent text-muted hover:text-ink"
@@ -315,7 +315,7 @@ export default function ApprovalsPage() {
       )}
 
       <div className="overflow-auto border border-line bg-white">
-        <table className="w-full min-w-[980px] border-collapse">
+        <table className="m-cards w-full min-w-[980px] border-collapse">
           <thead>
             <tr>
               <th className={`${th} w-12 !text-center`}>STT</th>
@@ -332,9 +332,9 @@ export default function ApprovalsPage() {
               const own = t.assignee_id === user?.id;
               return (
                 <tr key={t.id} className="hover:bg-[#fafcfb]">
-                  <td className={`${td} text-center`}>{i + 1}</td>
+                  <td className={`${td} m-hide text-center`}>{i + 1}</td>
 
-                  <td className={td}>
+                  <td className={`${td} m-full`}>
                     <div className="font-semibold leading-snug">{t.title}</div>
                     <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted">
                       <span className="bg-brand-soft px-1.5 py-px text-xs font-semibold text-brand-2">
@@ -368,7 +368,10 @@ export default function ApprovalsPage() {
                     )}
                   </td>
 
-                  <td className={`${td} whitespace-nowrap tabular-nums`}>
+                  <td
+                    data-label="Thời hạn"
+                    className={`${td} whitespace-nowrap tabular-nums max-md:whitespace-normal`}
+                  >
                     {fmtIso(t.start_date)} → {fmtIso(t.due_date)}
                     {t.extension_count > 0 && (
                       <div className="text-xs text-muted line-through">
@@ -379,20 +382,25 @@ export default function ApprovalsPage() {
 
                   {pending ? (
                     <>
-                      <td className={`${td} whitespace-nowrap tabular-nums`}>
+                      <td
+                        data-label="Hoàn thành lúc"
+                        className={`${td} whitespace-nowrap tabular-nums max-md:whitespace-normal`}
+                      >
                         {t.completed_at && fmtDateTime(t.completed_at)}
                         <div className="mt-1">
                           <Timeliness task={t} />
                         </div>
                       </td>
-                      <td className={`${td} whitespace-nowrap text-right`}>
+                      <td
+                        className={`${td} m-full whitespace-nowrap text-right`}
+                      >
                         <span
                           title={
                             own
                               ? "Không thể tự duyệt công việc của mình"
                               : undefined
                           }
-                          className={`inline-flex gap-2 ${own ? "cursor-not-allowed" : ""}`}
+                          className={`inline-flex gap-2 max-md:flex max-md:[&>button]:flex-1 max-md:[&>button]:py-2.5 ${own ? "cursor-not-allowed" : ""}`}
                         >
                           <button
                             type="button"
@@ -419,7 +427,10 @@ export default function ApprovalsPage() {
                     </>
                   ) : (
                     <>
-                      <td className={`${td} whitespace-nowrap`}>
+                      <td
+                        data-label="Người duyệt"
+                        className={`${td} whitespace-nowrap`}
+                      >
                         <div className="font-semibold">
                           {t.reviewed_by_name}
                         </div>
@@ -429,7 +440,10 @@ export default function ApprovalsPage() {
                           </div>
                         )}
                       </td>
-                      <td className={`${td} text-sm`}>
+                      <td
+                        data-label="Nhận xét"
+                        className={`${td} m-full text-sm`}
+                      >
                         {t.review_note || (
                           <span className="text-[#b5bdb8]">—</span>
                         )}

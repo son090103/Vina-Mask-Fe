@@ -36,3 +36,86 @@
     font-variant-numeric: tabular-nums;
   }
 }
+
+/* ===== Điện thoại (< 768px): dùng như app ===== */
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  @media (width < 48rem) {
+    /* iPhone tự phóng to trang khi ô nhập chữ nhỏ hơn 16px */
+    input,
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
+}
+
+@layer components {
+  /* Chừa chỗ cho thanh tab dưới đáy (+ vạch home của iPhone) */
+  .pb-bottom-nav {
+    padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+  }
+  @media (width >= 48rem) {
+    .pb-bottom-nav {
+      padding-bottom: 0;
+    }
+  }
+
+  /*
+    Bảng .m-cards: trên điện thoại mỗi dòng thành 1 thẻ, 2 cột.
+    td[data-label]: hiện nhãn nhỏ phía trên giá trị; .m-full: chiếm cả dòng; .m-hide: ẩn trên điện thoại.
+    Dòng chỉ có 1 ô (thông báo, tiêu đề nhóm, bảng con) giữ nguyên định dạng của nó; .m-cols-3: lưới 3 cột.
+  */
+  @media (width < 48rem) {
+    .m-cards,
+    .m-cards > :is(tbody, tfoot),
+    .m-cards > :is(tbody, tfoot) > tr > td {
+      display: block;
+    }
+    .m-cards {
+      min-width: 0 !important;
+      width: 100%;
+    }
+    .m-cards > thead,
+    .m-cards > colgroup,
+    .m-cards .m-hide {
+      display: none !important;
+    }
+    .m-cards > :is(tbody, tfoot) > tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 0.625rem 0.875rem;
+      padding: 0.875rem 1rem;
+      border-bottom: 1px solid var(--color-line);
+    }
+    .m-cards.m-cols-3 > :is(tbody, tfoot) > tr {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .m-cards > :is(tbody, tfoot) > tr:has(> td:only-child) {
+      display: block;
+      padding: 0;
+      border-bottom: 0;
+    }
+    .m-cards > :is(tbody, tfoot) > tr > td:not(:only-child) {
+      min-width: 0;
+      padding: 0 !important;
+      border: 0 !important;
+      text-align: left !important;
+    }
+    .m-cards > :is(tbody, tfoot) > tr > td:is(.m-full, [colspan]) {
+      grid-column: 1 / -1;
+    }
+    .m-cards > :is(tbody, tfoot) > tr > td[data-label]::before {
+      content: attr(data-label);
+      display: block;
+      margin-bottom: 0.125rem;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+    }
+  }
+}

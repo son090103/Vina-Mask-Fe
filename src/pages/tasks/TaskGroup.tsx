@@ -131,8 +131,8 @@ export default function TaskGroup({
         <tr>
           <td colSpan={7} className="border-b border-line p-0">
             {/* Khung cuộn riêng của người này */}
-            <div className="max-h-[420px] overflow-y-auto overscroll-contain [scrollbar-width:thin]">
-              <table className="w-full table-fixed border-collapse">
+            <div className="max-h-[420px] overflow-y-auto overscroll-contain [scrollbar-width:thin] max-md:max-h-none max-md:overflow-visible">
+              <table className="m-cards w-full table-fixed border-collapse">
                 <TaskColGroup />
                 <tbody>
                   {!loading &&

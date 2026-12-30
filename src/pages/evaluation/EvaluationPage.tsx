@@ -31,13 +31,23 @@ const fmtNum = (n: number | null) =>
   n === null ? "–" : n.toLocaleString("vi-VN", { maximumFractionDigits: 1 });
 
 // 1 ô theo field (dùng cho dòng người và dòng tổng cộng)
-function Cell({ name, r }: { name: string; r: EvalCounts & Partial<EvalRow> }) {
+function Cell({
+  name,
+  label,
+  r,
+}: {
+  name: string;
+  label: string;
+  r: EvalCounts & Partial<EvalRow>;
+}) {
+  // Điện thoại: bảng thành thẻ, mỗi ô có nhãn (index.css .m-cards)
+  const td = { "data-label": label };
   switch (name) {
     case "stt":
-      return <td className="text-center text-muted">{r.stt}</td>;
+      return <td className="m-hide text-center text-muted">{r.stt}</td>;
     case "full_name":
       return (
-        <td>
+        <td className="m-full">
           <span className="font-semibold">{r.full_name}</span>
           {r.is_active === false && (
             <span className="ml-2 bg-app px-1.5 py-0.5 text-xs text-muted">
@@ -47,16 +57,23 @@ function Cell({ name, r }: { name: string; r: EvalCounts & Partial<EvalRow> }) {
         </td>
       );
     case "job_title":
-      return <td className="text-muted">{r.job_title || "–"}</td>;
+      return (
+        <td {...td} className="text-muted">
+          {r.job_title || "–"}
+        </td>
+      );
     case "late_or_missed":
       return (
-        <td className={`text-center ${r.late_or_missed ? "text-danger" : ""}`}>
+        <td
+          {...td}
+          className={`text-center ${r.late_or_missed ? "text-danger" : ""}`}
+        >
           {r.late_or_missed}
         </td>
       );
     case "extended":
       return (
-        <td className="text-center">
+        <td {...td} className="text-center">
           {r.extended}
           {r.extended_bad > 0 && (
             <span
@@ -70,13 +87,13 @@ function Cell({ name, r }: { name: string; r: EvalCounts & Partial<EvalRow> }) {
       );
     case "completion_rate":
       return (
-        <td className="text-center">
+        <td {...td} className="text-center">
           {r.completion_rate === null ? "–" : `${fmtNum(r.completion_rate)}%`}
         </td>
       );
     default:
       return (
-        <td className="text-center">
+        <td {...td} className="text-center">
           {String(r[name as keyof EvalCounts] ?? "")}
         </td>
       );
@@ -167,7 +184,7 @@ export default function EvaluationPage() {
   return (
     <>
       {/* Thanh công cụ */}
-      <div className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-line bg-white p-3 md:px-8 md:py-3.5">
+      <div className="sticky top-0 z-20 max-md:static flex flex-wrap items-center justify-between gap-3 border-b border-line bg-white p-3 md:px-8 md:py-3.5">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex overflow-hidden border border-line">
             {EVAL_PERIOD_OPTIONS.map((o) => (
@@ -280,7 +297,7 @@ export default function EvaluationPage() {
         </div>
 
         <div className="overflow-x-auto border border-line bg-white">
-          <table className="w-full min-w-[860px] border-collapse text-sm">
+          <table className="m-cards m-cols-3 w-full min-w-[860px] border-collapse text-sm">
             <thead>
               <tr className="[&>th]:border-b-2 [&>th]:border-line [&>th]:bg-[#f7f9f8] [&>th]:px-2.5 [&>th]:py-[11px] [&>th]:text-center [&>th]:font-semibold [&>th]:text-[#3f4a44]">
                 {COLUMNS.map((f) => (
@@ -303,7 +320,7 @@ export default function EvaluationPage() {
               {data?.rows.map((r) => (
                 <tr key={r.id} className="hover:bg-[#f7faf8]">
                   {COLUMNS.map((f) => (
-                    <Cell key={f.name} name={f.name} r={r} />
+                    <Cell key={f.name} name={f.name} label={f.label} r={r} />
                   ))}
                 </tr>
               ))}
@@ -356,7 +373,12 @@ export default function EvaluationPage() {
                   </td>
                   {COLUMNS.filter((f) => !NAME_COLUMNS.includes(f.name)).map(
                     (f) => (
-                      <Cell key={f.name} name={f.name} r={data.summary} />
+                      <Cell
+                        key={f.name}
+                        name={f.name}
+                        label={f.label}
+                        r={data.summary}
+                      />
                     ),
                   )}
                 </tr>

@@ -53,7 +53,7 @@ export default function FilesModal({ task, onClose }: Props) {
 
   return (
     <Modal title="Tệp đính kèm" description={task.title} onClose={onClose}>
-      <div className="space-y-3 overflow-y-auto px-6 py-5">
+      <div className="space-y-3 overflow-y-auto px-4 py-4 md:px-6 md:py-5">
         {!files && !error && <p className="text-sm text-muted">Đang tải…</p>}
         {files?.length === 0 && (
           <p className="text-sm text-muted">

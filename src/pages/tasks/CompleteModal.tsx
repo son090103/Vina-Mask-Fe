@@ -1,5 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { ACL_ROLE } from "@share/constants";
 import { COMPLETION_NOTE_MAX, TASK_FILE_RULES } from "@share/fields_task";
+import { isAllowed } from "@share/rules";
+import { useAuth } from "../../auth/useAuth";
 import { TextArea } from "../../components/fields";
 import FormModal from "../../components/modals/FormModal";
 import { taskApi } from "../../api/tasks";
@@ -24,6 +27,9 @@ export default function CompleteModal({
   onClose,
 }: Props) {
   const editing = mode === "edit";
+  // Việc của Quản trị không cần duyệt: hoàn thành là vào thẳng lịch sử (api tự xác nhận)
+  const { user } = useAuth();
+  const noApproval = isAllowed(user?.acl_roles, [ACL_ROLE.ADMIN]);
   const [note, setNote] = useState(editing ? (task.completion_note ?? "") : "");
   const [files, setFiles] = useState<File[]>([]);
   // Sửa: tệp kết quả đã nộp (tải từ chi tiết) + các tệp đánh dấu bỏ
@@ -107,7 +113,13 @@ export default function CompleteModal({
     <FormModal
       title={editing ? "Sửa bài nộp" : "Hoàn thành công việc"}
       description={task.title}
-      submitLabel={editing ? "Lưu bài nộp" : "✓ Hoàn thành và gửi duyệt"}
+      submitLabel={
+        editing
+          ? "Lưu bài nộp"
+          : noApproval
+            ? "✓ Hoàn thành"
+            : "✓ Hoàn thành và gửi duyệt"
+      }
       submitting={submitting || submitted === null}
       formError={formError}
       onSubmit={submit}
@@ -122,10 +134,18 @@ export default function CompleteModal({
         </div>
         <div>
           <div className="text-xs text-muted">
-            {editing ? "Trạng thái" : "Sau khi gửi"}
+            {editing
+              ? "Trạng thái"
+              : noApproval
+                ? "Sau khi hoàn thành"
+                : "Sau khi gửi"}
           </div>
           <div className="font-semibold">
-            {editing ? "Đang đợi duyệt" : "Chờ người giao việc duyệt"}
+            {editing
+              ? "Đang đợi duyệt"
+              : noApproval
+                ? "Vào Lịch sử hoàn thành"
+                : "Chờ người giao việc duyệt"}
           </div>
         </div>
       </div>
@@ -138,7 +158,11 @@ export default function CompleteModal({
 
       <TextArea
         name="note"
-        label="Ghi chú cho người duyệt"
+        label={
+          noApproval && !editing
+            ? "Ghi chú khi hoàn thành"
+            : "Ghi chú cho người duyệt"
+        }
         autoFocus
         rows={4}
         placeholder="Không bắt buộc. VD: Đã đối chiếu đủ 3 nhà cung cấp, số liệu trong file đính kèm"
@@ -214,7 +238,9 @@ export default function CompleteModal({
       <p className="text-xs text-muted">
         {editing
           ? "Sửa được cho tới khi người giao việc duyệt hoặc trả lại. Tệp bỏ đi vẫn được lưu trong lịch sử."
-          : 'Ghi chú và tệp không bắt buộc. Gửi xong công việc chuyển sang "Đợi duyệt"; trước khi được duyệt vẫn sửa được bài nộp.'}
+          : noApproval
+            ? "Ghi chú và tệp không bắt buộc. Việc của Quản trị không cần duyệt; hoàn thành xong không sửa được nữa."
+            : 'Ghi chú và tệp không bắt buộc. Gửi xong công việc chuyển sang "Đợi duyệt"; trước khi được duyệt vẫn sửa được bài nộp.'}
       </p>
     </FormModal>
   );

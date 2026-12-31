@@ -262,7 +262,10 @@ export default function TaskRow({
           </button>
         )}
         {approved && (
-          <div className="mt-1 text-xs text-brand-2">✓ Đã duyệt</div>
+          <div className="mt-1 text-xs text-brand-2">
+            {/* Việc của Quản trị tự xác nhận khi hoàn thành, không qua duyệt */}
+            {t.reviewed_by === t.assignee_id ? "✓ Đã xác nhận" : "✓ Đã duyệt"}
+          </div>
         )}
         {t.approval_status === "REJECTED" && (
           <div

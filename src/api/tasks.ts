@@ -32,7 +32,6 @@ export type TaskQuery = {
   approval_status?: string; // NONE | PENDING | APPROVED | REJECTED
   stage?: string; // 1 hoặc nhiều giai đoạn: "TODO,DOING,PENDING" | "APPROVED"
   mine?: "true"; // chỉ việc của mình
-  exclude_me?: "true"; // việc của người khác
   sort?: string; // vd "completed_at:asc"
 };
 export type Assignee = { id: number; full_name: string; email: string };

@@ -202,7 +202,11 @@ export default function TaskDetailModal({ taskId, onClose }: Props) {
               {task.reviewed_at && (
                 <Row
                   label={
-                    task.approval_status === "APPROVED" ? "Duyệt" : "Trả lại"
+                    task.approval_status !== "APPROVED"
+                      ? "Trả lại"
+                      : task.reviewed_by === task.assignee_id
+                        ? "Tự xác nhận"
+                        : "Duyệt"
                   }
                 >
                   {task.reviewed_by_name} · {fmtDateTime(task.reviewed_at)}

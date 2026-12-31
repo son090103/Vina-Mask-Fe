@@ -35,6 +35,7 @@ export type ApiTask = {
   manual_status?: TaskStatus | null
   completed_at: string | null
   approval_status: ApprovalStatus
+  reviewed_by?: number | null
   reviewed_by_name?: string | null
   reviewed_at?: string | null
   review_note?: string | null

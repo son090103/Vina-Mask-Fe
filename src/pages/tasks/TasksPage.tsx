@@ -16,6 +16,7 @@ import { useAcl } from "../../hooks/useAcl";
 import SearchBar from "../../components/search/SearchBar";
 import StatCards from "../../components/sub_views/StatCards";
 import ConfirmModal from "../../components/modals/ConfirmModal";
+import CompleteModal from "./CompleteModal";
 import ExtendModal from "./ExtendModal";
 import FilesModal from "./FilesModal";
 import TaskModal from "./TaskModal";
@@ -41,6 +42,7 @@ const VIEWS: [View, string][] = [
 // Ô thống kê: [giá trị lọc, khoá đếm, nhãn, màu số]
 const STATS: ["" | TaskStatus, "ALL" | TaskStatus, string, string][] = [
   ["", "ALL", "Tổng công việc", ""],
+  ["TODO", "TODO", "Chưa bắt đầu", "text-muted"],
   ["DOING", "DOING", "Đang làm", "text-info"],
   ["EXTENDED", "EXTENDED", "Đã gia hạn", "text-warn"],
   ["LATE", "LATE", "Quá hạn", "text-danger"],
@@ -86,6 +88,7 @@ export default function TasksPage() {
   const [notice, setNotice] = useState("");
   const [busyId, setBusyId] = useState<number | null>(null);
   const [extending, setExtending] = useState<ApiTask | null>(null);
+  const [completing, setCompleting] = useState<ApiTask | null>(null);
   const [viewingFiles, setViewingFiles] = useState<ApiTask | null>(null);
   // Mới vào trang: xem theo tuần hiện tại
   const [view, setView] = useState<View>("week");
@@ -112,7 +115,7 @@ export default function TasksPage() {
     return () => clearTimeout(timer);
   }, [q]);
 
-  // Bộ lọc gửi lên api. Ô "Đang làm" gồm cả "Chưa bắt đầu"
+  // Bộ lọc gửi lên api: việc của mọi người, gồm cả việc của chính mình
   const fs = quick || statusFilter;
   const [reloadCount, setReloadCount] = useState(0);
   const query: TaskQuery = {
@@ -120,9 +123,7 @@ export default function TasksPage() {
     to,
     keyword,
     assignee_id: owner,
-    status: fs === "DOING" ? "TODO,DOING" : fs,
-    // Việc của mình xem ở trang "Công việc của tôi"
-    exclude_me: "true",
+    status: fs,
   };
   // key đổi (đổi kỳ, bộ lọc, bấm tải lại) thì tải lại số liệu và các nhóm đang mở
   const key = JSON.stringify([query, reloadCount]);
@@ -357,6 +358,9 @@ export default function TasksPage() {
                   ...row,
                   file_name: t.file_name,
                   file_count: t.file_count,
+                  result_file_count: row.files
+                    ? row.files.filter((f) => f.kind === "RESULT").length
+                    : t.result_file_count,
                 }
               : t,
           ),
@@ -383,11 +387,6 @@ export default function TasksPage() {
     });
   };
 
-  const counts = {
-    ...overview.summary,
-    DOING: overview.summary.TODO + overview.summary.DOING,
-  };
-
   // Xuất Excel: lấy toàn bộ theo bộ lọc hiện tại (không chỉ phần đã mở)
   const [exporting, setExporting] = useState(false);
   const exportAll = async () => {
@@ -403,6 +402,11 @@ export default function TasksPage() {
   };
 
   const changeStatus = async (task: ApiTask, status: TaskStatus) => {
+    // Hoàn thành: mở pop-up ghi chú + tệp kết quả như trang "Công việc của tôi"
+    if (status === "DONE") {
+      setCompleting(task);
+      return;
+    }
     setBusyId(task.id);
     setNotice("");
     try {
@@ -609,7 +613,7 @@ export default function TasksPage() {
         className="mx-3 mt-4 md:mx-8 md:mt-5"
         items={STATS.map(([k, c, label, color]) => ({
           key: k,
-          value: counts[c],
+          value: overview.summary[c],
           label,
           colorClass: color,
         }))}
@@ -713,7 +717,7 @@ export default function TasksPage() {
 
       <p className="mx-3 mb-6 text-xs text-muted md:mx-8">
         Mẹo: bấm vào ô số liệu phía trên để lọc nhanh · bấm tên người để thu
-        gọn/mở rộng · công việc của bạn xem ở trang "Công việc của tôi"
+        gọn/mở rộng · nhóm có nhãn "Của bạn" là công việc của bạn
         {canExtend ? " · bạn có thể gia hạn (ADMIN, OPERATOR)" : ""}.
       </p>
 
@@ -751,6 +755,17 @@ export default function TasksPage() {
           }
           onConfirm={confirmDelete}
           onClose={() => !removing && setDeleting(null)}
+        />
+      )}
+
+      {completing && (
+        <CompleteModal
+          task={completing}
+          onSaved={(row) => {
+            replaceTask(row);
+            setCompleting(null);
+          }}
+          onClose={() => setCompleting(null)}
         />
       )}
 

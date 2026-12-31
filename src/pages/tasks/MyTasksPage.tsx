@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { ACL_ROLE } from "@share/constants";
 import {
   MY_TASK_HISTORY,
   MY_TASK_STATS,
@@ -70,6 +71,7 @@ const errorText = (error: unknown, fallback: string) =>
 export default function MyTasksPage() {
   const { user } = useAuth();
   const canExtend = isAllowed(user?.acl_roles, TASK_EXTEND_ROLES);
+  const noApproval = isAllowed(user?.acl_roles, [ACL_ROLE.ADMIN]);
   const [today] = useState(() => new Date());
   const [history, setHistory] = useState(false);
   // Ô đang chọn (key trong MY_TASK_STATS) và ô con đang chọn ("" = tất cả ô con)
@@ -352,7 +354,9 @@ export default function MyTasksPage() {
         <p className="mx-3 mt-4 text-sm text-muted md:mx-8">
           {loading
             ? "Đang tải…"
-            : `${list.total} công việc đã hoàn thành và được duyệt (mới duyệt hiện trước)`}
+            : noApproval
+              ? `${list.total} công việc đã hoàn thành (mới nhất hiện trước)`
+              : `${list.total} công việc đã hoàn thành và được duyệt (mới duyệt hiện trước)`}
         </p>
       ) : (
         /* Thống kê theo giai đoạn, bấm để lọc nhanh */
@@ -458,7 +462,11 @@ export default function MyTasksPage() {
                     </span>
                   ) : rows.length === 0 ? (
                     history ? (
-                      "Chưa có công việc nào được duyệt."
+                      noApproval ? (
+                        "Chưa có công việc nào hoàn thành."
+                      ) : (
+                        "Chưa có công việc nào được duyệt."
+                      )
                     ) : keyword ? (
                       "Không có công việc phù hợp bộ lọc."
                     ) : (
@@ -486,10 +494,13 @@ export default function MyTasksPage() {
 
       {!history && (
         <p className="mx-3 mb-6 text-xs text-muted md:mx-8">
-          Mẹo: chọn "Hoàn thành" ở cột trạng thái để gửi duyệt · việc được duyệt
-          sẽ chuyển sang "{MY_TASK_HISTORY.label}" · việc quá hạn nằm ở "Công
-          việc quá thời gian" và bị khóa, được gia hạn thì quay về "Đang làm" để
-          làm tiếp.
+          Mẹo: chọn "Bắt đầu" ở cột trạng thái khi bắt tay vào làm, xong thì
+          chọn "Hoàn thành"{" "}
+          {noApproval
+            ? `· việc của Quản trị không cần duyệt, hoàn thành là chuyển sang "${MY_TASK_HISTORY.label}"`
+            : `để gửi duyệt · việc được duyệt sẽ chuyển sang "${MY_TASK_HISTORY.label}"`}{" "}
+          · việc quá hạn nằm ở "Công việc quá thời gian" và bị khóa, được gia
+          hạn thì quay về "Đang làm" để làm tiếp.
         </p>
       )}
 

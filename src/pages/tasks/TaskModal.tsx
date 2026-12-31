@@ -205,6 +205,14 @@ export default function TaskModal({ today, task, onSaved, onClose }: Props) {
         />
       </div>
 
+      {task && assigneeId && Number(assigneeId) !== task.assignee_id && (
+        <p className="bg-warn-soft px-3.5 py-2.5 text-sm text-warn">
+          Chuyển cho người khác: việc về lại <b>Chưa bắt đầu</b>
+          {task.completed_at ? ", bài đang đợi duyệt bị hủy" : ""}. Cả hai người
+          đều nhận thông báo.
+        </p>
+      )}
+
       {days > 0 && (
         <p className="bg-brand-soft px-3.5 py-2.5 text-sm text-brand-2">
           Thời gian thực hiện: <b>{days} ngày</b>

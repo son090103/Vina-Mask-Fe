@@ -45,12 +45,12 @@ const fmtDateTime = (iso: string) => {
   return `${d.toTimeString().slice(0, 5)} ${fmt(d)}`;
 };
 
-// Hoàn thành đúng hạn hay trễ (quá 10:00 sáng ngày hạn là trễ)
+// Hoàn thành đúng hạn hay trễ (hết ngày hạn mới là trễ)
 function Timeliness({ task }: { task: ApiTask }) {
   if (!task.completed_at) return null;
   const doneAt = new Date(task.completed_at);
   const deadline = parseDate(task.due_date);
-  deadline.setHours(10, 0, 0, 0);
+  deadline.setHours(24, 0, 0, 0);
   if (doneAt <= deadline)
     return (
       <span className="bg-green-50 px-1.5 py-px text-xs font-semibold text-brand-2">

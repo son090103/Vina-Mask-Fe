@@ -186,7 +186,7 @@ export default function TaskDetailModal({ taskId, onClose }: Props) {
               )}
               <Row label="Ngày giao task">{fmtIso(task.start_date)}</Row>
               <Row label="Hạn hoàn thành">
-                10:00 {fmtIso(task.due_date)}
+                23:59 {fmtIso(task.due_date)}
                 {task.due_date !== task.original_due_date && (
                   <span className="text-muted">
                     {" "}
